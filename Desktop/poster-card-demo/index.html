@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>6 Cards – V-STAR Grid</title>
+
+<!-- 공통 스타일 -->
+<link rel="stylesheet" href="css/cards/base.css" />
+<link rel="stylesheet" href="css/cards/basic.css" />
+
+<!-- V-STAR 효과 CSS만 로드 -->
+<link rel="stylesheet" href="css/cards/v-star.css" />
+
+<style>
+  :root {
+    --card-w: 220px;
+    --card-h: 310px;
+    --gap: 28px;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #111;
+    display: grid;
+    place-items: center;
+  }
+
+  /* 2×3 그리드 */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, var(--card-w));
+    grid-auto-rows: var(--card-h);
+    gap: var(--gap);
+    perspective: 900px; /* 전체 컨텍스트용, 각 컨테이너도 자체 퍼스펙티브 가짐 */
+  }
+
+  .container {
+    width: var(--card-w);
+    height: var(--card-h);
+    perspective: 800px;            /* 각 카드 기울이기용 */
+    transition: transform .12s ease;
+    will-change: transform;
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    /* v-star 효과에서 참조할 좌표 기본값 */
+    --pointer-x: 50%;
+    --pointer-y: 50%;
+    --background-x: 50%;
+    --background-y: 50%;
+    --pointer-from-center: 0;
+  }
+
+  /* shine / glare 레이어가 깔리도록 공통 포지셔닝 */
+  .card__shine,
+  .card__glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+  <div class="grid">
+    <!-- 1 -->
+    <div class="container">
+      <div class="card" data-rarity="v-star" style="background-image:url('images/sample1.jpg')">
+        <div class="card__shine"></div>
+        <div class="card__glare"></div>
+      </div>
+    </div>
+    <!-- 2 -->
+    <div class="container">
+      <div class="card" data-rarity="v-star" style="background-image:url('images/sample2.jpg')">
+        <div class="card__shine"></div>
+        <div class="card__glare"></div>
+      </div>
+    </div>
+    <!-- 3 -->
+    <div class="container">
+      <div class="card" data-rarity="v-star" style="background-image:url('images/sample3.jpg')">
+        <div class="card__shine"></div>
+        <div class="card__glare"></div>
+      </div>
+    </div>
+    <!-- 4 -->
+    <div class="container">
+      <div class="card" data-rarity="v-star" style="background-image:url('images/sample4.jpg')">
+        <div class="card__shine"></div>
+        <div class="card__glare"></div>
+      </div>
+    </div>
+    <!-- 5 -->
+    <div class="container">
+      <div class="card" data-rarity="v-star" style="background-image:url('images/sample5.jpg')">
+        <div class="card__shine"></div>
+        <div class="card__glare"></div>
+      </div>
+    </div>
+    <!-- 6 -->
+    <div class="container">
+      <div class="card" data-rarity="v-star" style="background-image:url('images/sample6.jpg')">
+        <div class="card__shine"></div>
+        <div class="card__glare"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // 각 카드 컨테이너에 동일한 상호작용 부여
+  document.querySelectorAll('.container').forEach(container => {
+    const card = container.querySelector('.card');
+
+    container.addEventListener('mousemove', e => {
+      const r = container.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+
+      // 기울기
+      const rotateY = (-x / 5) + 20;
+      const rotateX = ( 4 * y / 30) - 20;
+      container.style.transform =
+        `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+
+      // v-star 효과용 좌표 변수
+      const px = (x / r.width) * 100;
+      const py = (y / r.height) * 100;
+      const dx = x / r.width  - 0.5;
+      const dy = y / r.height - 0.5;
+      const dist = Math.hypot(dx, dy);
+
+      card.style.setProperty('--pointer-x', px + '%');
+      card.style.setProperty('--pointer-y', py + '%');
+      card.style.setProperty('--background-x', px + '%');
+      card.style.setProperty('--background-y', py + '%');
+      card.style.setProperty('--pointer-from-center', dist.toFixed(3));
+    });
+
+    container.addEventListener('mouseleave', () => {
+      container.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg)';
+      card.style.setProperty('--pointer-x', '50%');
+      card.style.setProperty('--pointer-y', '50%');
+      card.style.setProperty('--background-x', '50%');
+      card.style.setProperty('--background-y', '50%');
+      card.style.setProperty('--pointer-from-center', '0');
+    });
+  });
+</script>
+</body>
+</html>
